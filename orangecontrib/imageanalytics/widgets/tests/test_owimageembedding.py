@@ -126,6 +126,9 @@ class TestOWImageEmbedding(WidgetTest):
         """
         table = Table("iris")
         self.send_signal("Images", table)
+        # switching embedders on non-image data does not crash either
+        self.widget.embedder_cards.set_active_index(3)
+        self.assertFalse(self.widget.Error.unexpected_error.is_shown())
 
     def test_none_data(self):
         """
@@ -351,17 +354,6 @@ class TestOWImageEmbedding(WidgetTest):
         self.assertEqual(w.current_embedder, "painters")
         self.assertFalse(w.Error.unexpected_error.is_shown())
 
-    def test_not_image_data_attributes(self):
-        """
-        Test change of the attributes when data not images
-        """
-        w = self.widget
-        table = Table("iris")
-        self.send_signal(w.Inputs.images, table)
-        self.wait_until_finished()
-        # it should not crash
-        self.widget.embedder_cards.set_active_index(3)
-
     def test_cancel_embedding(self):
         table = load_images()
 
@@ -400,7 +392,7 @@ class TestOWImageEmbedding(WidgetTest):
 
         output = self.get_output(self.widget.Outputs.embeddings, check_error=False)
         self.assertIsNone(output)
-        self.widget.Error.unexpected_error.is_shown()
+        self.assertTrue(self.widget.Error.unexpected_error.is_shown())
         self.assertEqual(
             "Embedding error: Connection failed",
             str(self.widget.Error.unexpected_error),
